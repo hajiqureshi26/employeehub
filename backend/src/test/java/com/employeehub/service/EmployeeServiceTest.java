@@ -1,0 +1,7 @@
+package com.employeehub.service;
+import com.employeehub.api.ApiDtos.EmployeeRequest;import com.employeehub.domain.*;import com.employeehub.repository.*;import org.junit.jupiter.api.*;import org.springframework.beans.factory.annotation.Autowired;import org.springframework.boot.test.context.SpringBootTest;import org.springframework.test.context.ActiveProfiles;import java.math.BigDecimal;import java.time.LocalDate;import static org.assertj.core.api.Assertions.*;
+@SpringBootTest @ActiveProfiles("test") class EmployeeServiceTest {
+ @Autowired EmployeeService service;@Autowired DepartmentRepository departments;@Autowired EmployeeRepository employees;
+ @BeforeEach void clear(){employees.deleteAll();departments.deleteAll();}
+ @Test void createsRetrievesUpdatesAndDeletesEmployee(){var dept=departments.save(new Department("Engineering","Builds product"));var request=new EmployeeRequest("Sam","Lee","sam@example.com","555-0100","Engineer",dept.getId(),new BigDecimal("85000"),LocalDate.now(),EmploymentStatus.ACTIVE);var created=service.create(request);assertThat(service.get(created.id()).email()).isEqualTo("sam@example.com");var updated=service.update(created.id(),new EmployeeRequest("Sam","Lee","sam@example.com",null,"Senior Engineer",dept.getId(),new BigDecimal("95000"),LocalDate.now(),EmploymentStatus.ACTIVE));assertThat(updated.jobTitle()).isEqualTo("Senior Engineer");service.delete(created.id());assertThatThrownBy(()->service.get(created.id())).isInstanceOf(NotFoundException.class);}
+}

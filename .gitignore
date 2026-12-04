@@ -1,0 +1,9 @@
+# Local tooling and build output
+.gradle/
+**/build/
+**/node_modules/
+**/dist/
+**/.env
+*.log
+Thumbs.db
+.DS_Store
